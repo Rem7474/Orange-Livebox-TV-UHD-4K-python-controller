@@ -137,6 +137,38 @@ void main() {
       expect(success, true);
     });
 
+    test(
+      'changeChannel après init() ne confond pas un EPG ID numérique avec un numéro de chaîne',
+      () async {
+        final sentEpgIds = <String>[];
+        final mockClient = MockClient((request) async {
+          sentEpgIds.add(request.url.queryParameters['epg_id'] ?? '');
+          return http.Response(
+            jsonEncode({
+              'result': {'responseCode': '0', 'message': 'ok'},
+            }),
+            200,
+          );
+        });
+
+        final service = LiveboxService(storage: storage, client: mockClient);
+        await service.init();
+
+        // France 2 (EPG 4), France 3 (EPG 80), France 4 (EPG 78), M6 (EPG 118), Canal+ (EPG 34)
+        // ont tous des EPG IDs qui existent aussi comme numéros de chaînes dans epg_ids.json.
+        for (final epgId in ['4', '80', '78', '47', '118', '234', '34']) {
+          final ok = await service.changeChannel(epgId);
+          expect(ok, true);
+        }
+        expect(sentEpgIds, ['4', '80', '78', '47', '118', '234', '34']);
+
+        // Un nom de chaîne reste résolu via epg_ids.json.
+        sentEpgIds.clear();
+        expect(await service.changeChannel('FRANCE 2'), true);
+        expect(sentEpgIds, ['4']);
+      },
+    );
+
     test('getStatus récupère l\'état du décodeur (opération 10)', () async {
       final mockClient = MockClient((request) async {
         expect(request.url.queryParameters['operation'], '10');

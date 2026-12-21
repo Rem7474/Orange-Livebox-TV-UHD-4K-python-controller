@@ -183,7 +183,12 @@ class LiveboxService extends ChangeNotifier {
     }
     try {
       final baseUrl = await _getBaseUrl();
-      final targetEpg = _epgIds[epgId] ?? epgId;
+      // Un epgId numérique est déjà un identifiant EPG résolu (ex: '4' pour France 2) :
+      // ne pas le rechercher dans _epgIds, sinon il entrerait en collision avec le numéro de chaîne (ex: n°4 -> France 4).
+      final trimmed = epgId.trim();
+      final targetEpg = int.tryParse(trimmed) != null
+          ? trimmed
+          : (_epgIds[trimmed] ?? trimmed);
       final uri = Uri.parse(baseUrl).replace(
         queryParameters: {'operation': '9', 'epg_id': targetEpg, 'uui': '1'},
       );

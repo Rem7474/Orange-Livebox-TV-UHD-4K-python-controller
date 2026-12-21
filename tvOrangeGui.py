@@ -1543,7 +1543,7 @@ class ExploreDialog(tk.Toplevel):
         self.log(f"Test chaîne EPG '{epg}'...")
 
         def task():
-            success, data, err = self.client.change_channel(epg)
+            success, data, err = self.client.change_channel(epg, raw_epg=True)
             self._safe_after(
                 lambda: self._show_result(
                     f"Chaîne EPG {epg}", success, data, err

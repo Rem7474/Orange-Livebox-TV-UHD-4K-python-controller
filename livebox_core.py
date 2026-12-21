@@ -289,10 +289,10 @@ class OrangeTVClient:
         }
         return self._send_request(params, timeout, save_result=False)
 
-    def change_channel(self, channel_or_epg, timeout=3.0):
-        """Opération 9: change de chaîne par code EPG ou nom."""
+    def change_channel(self, channel_or_epg, timeout=3.0, raw_epg=False):
+        """Opération 9: change de chaîne par code EPG, numéro ou nom."""
         chan_str = str(channel_or_epg)
-        epg_id = self.epg_ids.get(chan_str, chan_str)
+        epg_id = chan_str if raw_epg else self.epg_ids.get(chan_str, chan_str)
         params = {
             "operation": "9",
             "epg_id": epg_id,
